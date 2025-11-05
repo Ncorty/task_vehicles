@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vehicles-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - API_URL=https://ofc-test-01.tspb.su/test-task/vehicles
+      - CORS_ORIGIN=http://localhost:8080
+    restart: unless-stopped
+    networks:
+      - vehicles-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - REACT_APP_API_URL=http://localhost:3001
+    container_name: vehicles-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - vehicles-network
+
+networks:
+  vehicles-network:
+    driver: bridge
